@@ -17,8 +17,29 @@ export async function getSettingsFile() {
   try {
     await fs.access(settingsFilePath);
     const content = await fs.readFile(settingsFilePath, "utf-8");
+    return JSON.parse(content);
   } catch (error) {
     await fs.writeFile(settingsFilePath, JSON.stringify({}));
     return {};
   }
+}
+
+// Save API key to the settings file
+export async function saveApiKey(apiKey) {
+  const settingsFilePath = path.join(CONFIG_DIR, "settings.json");
+  const settingsContent = await getSettingsFile();
+
+  await fs.writeFile(
+    settingsFilePath,
+    JSON.stringify({
+      ...settingsContent,
+      apiKey,
+    }),
+  );
+}
+
+// Get the API key from the settings file
+export async function getApiKey() {
+  const settings = await getSettingsFile();
+  return settings.apiKey || null;
 }
