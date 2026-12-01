@@ -6,12 +6,19 @@ async function main() {
 
   if (!settings.apiKey) {
     const apiKey = await rl.question("Please enter your API key: ");
-
     await saveApiKey(apiKey);
   }
 
-  const apiKey = await getApiKey();
-  console.log("Your API key is:", apiKey);
+  const response = await getApiKey();
+
+  if (response.error) {
+    console.error("Invalid or Expired API key.");
+    const apiKey = await rl.question("Please enter a valid API key: ");
+    await saveApiKey(apiKey);
+    return main(); // Retry after saving the new API key
+  }
+
+  const apiKey = response.apiKey;
 
   rl.close();
 }

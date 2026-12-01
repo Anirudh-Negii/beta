@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import { CONFIG_DIR, HOME_DIR } from "./constant.js";
 import path from "path";
+import axios from "axios";
 
 // Return the content of the settings file (create if it doesn't exist)
 export async function getSettingsFile() {
@@ -41,5 +42,26 @@ export async function saveApiKey(apiKey) {
 // Get the API key from the settings file
 export async function getApiKey() {
   const settings = await getSettingsFile();
-  return settings.apiKey || null;
+  const apiKey = settings.apiKey || null;
+  if (!apiKey) {
+    return {
+      error: "API key not found in settings file",
+    };
+  }
+
+  // Validate the API key by making a request to the OpenAI API
+  try {
+    const response = await axios.get("https://api.openai.com/v1/models", {
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+      },
+    });
+    return {
+      apiKey,
+    };
+  } catch (error) {
+    return {
+      error: "Invalid API key",
+    };
+  }
 }
