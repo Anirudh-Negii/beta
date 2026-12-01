@@ -1,4 +1,4 @@
 #!/usr/bin/env node
-import "dotenv/config";
+import main from "./src/main.js";
 
-console.log("Langgraph CLI is running...");
+main();
