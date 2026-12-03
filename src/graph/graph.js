@@ -2,7 +2,7 @@ import { START, StateGraph, END } from "@langchain/langgraph";
 import * as z from "zod";
 import { LLMNode } from "./node.js";
 import rl from "../utils/readline.js";
-import { HumanMessage, AIMessage } from "langchain";
+import { HumanMessage } from "langchain";
 
 const stateFormate = z.object({
   messages: z.array(z.any()),
@@ -21,7 +21,5 @@ export default async function initGraph() {
     const response = await graph.invoke({
       messages: [new HumanMessage(userInput)],
     });
-
-    console.log("[AI]: ", response);
   }
 }

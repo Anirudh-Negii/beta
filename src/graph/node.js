@@ -1,6 +1,27 @@
+import { ChatGroq } from "@langchain/groq";
+import { getApiKey } from "../utils/file.util.js";
+import { AIMessage } from "langchain";
+
 // Handles the LLM node logic for the state graph. This function is called when the LLM node is executed in the graph.
 export async function LLMNode(state) {
-  console.log("LLMNode executed with state:", state);
+  const model = new ChatGroq({
+    model: "openai/gpt-oss-120b",
+    apiKey: (await getApiKey()).apiKey,
+  });
 
-  return state;
+  const stream = await model.stream(state.messages);
+
+  process.stdout.write("[AI]: ");
+
+  let aiMessage = "";
+  for await (const chunk of stream) {
+    process.stdout.write(chunk.text);
+    aiMessage += chunk.text;
+  }
+
+  process.stdout.write("\n");
+
+  return {
+    messages: [...state.messages, new AIMessage(aiMessage)],
+  };
 }

@@ -49,9 +49,9 @@ export async function getApiKey() {
     };
   }
 
-  // Validate the API key by making a request to the OpenAI API
+  // Validate the API key by making a request to the Groq API
   try {
-    const response = await axios.get("https://api.openai.com/v1/models", {
+    const response = await axios.get("https://api.groq.com/openai/v1/models", {
       headers: {
         "Authorization": `Bearer ${apiKey}`,
       },
