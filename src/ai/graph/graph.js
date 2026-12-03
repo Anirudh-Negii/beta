@@ -1,12 +1,14 @@
 import { START, StateGraph, END } from "@langchain/langgraph";
 import * as z from "zod";
 import { LLMNode } from "./node.js";
-import rl from "../utils/readline.js";
+import rl from "../../utils/readline.js";
 import { HumanMessage, SystemMessage } from "langchain";
 
 const stateFormate = z.object({
   messages: z.array(z.any()),
 });
+
+console.log(process.cwd());
 
 const graph = new StateGraph(stateFormate)
   .addNode("LLMNode", LLMNode)
@@ -17,7 +19,10 @@ const graph = new StateGraph(stateFormate)
 // Initializes the state graph and handles user input
 export default async function initGraph() {
   let messages = [
-    new SystemMessage("You always respond in around 50-100 words."),
+    new SystemMessage(`
+      - You always respond in around 50-100 words.
+      - This is the absolute path ${process.cwd()}.
+    `),
   ];
 
   while (true) {
