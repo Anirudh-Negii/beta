@@ -1,8 +1,9 @@
 import { tool } from "langchain";
 import * as z from "zod";
+import fs from "node:fs/promises";
 
 // Create/Update multiple files at once (create one if they don't exist)
-export const upsertFilesTool = tool(
+export const upsertFiles = tool(
   async function ({ files }) {
     await Promise.all(
       files.map(async (file) => {

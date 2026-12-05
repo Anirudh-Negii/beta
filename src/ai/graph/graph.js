@@ -1,6 +1,6 @@
 import { START, StateGraph, END } from "@langchain/langgraph";
 import * as z from "zod";
-import { LLMNode } from "./node.js";
+import { LLMNode, ToolNode } from "./node.js";
 import rl from "../../utils/readline.js";
 import { HumanMessage, SystemMessage } from "langchain";
 
@@ -12,8 +12,23 @@ console.log(process.cwd());
 
 const graph = new StateGraph(stateFormate)
   .addNode("LLMNode", LLMNode)
+  .addNode("ToolNode", ToolNode)
   .addEdge(START, "LLMNode")
-  .addEdge("LLMNode", END)
+  // Add a conditional edge from LLMNode to ToolNode or END based on whether the last message has tool calls or not
+  .addConditionalEdges(
+    "LLMNode",
+    (state) => {
+      const lastMessage = state.messages[state.messages.length - 1];
+
+      if (lastMessage.tool_calls && lastMessage.tool_calls.length > 0) {
+        return "ToolNode";
+      }
+
+      return "__end__";
+    },
+    ["ToolNode", "__end__"],
+  )
+  .addEdge("ToolNode", "LLMNode")
   .compile();
 
 // Initializes the state graph and handles user input
